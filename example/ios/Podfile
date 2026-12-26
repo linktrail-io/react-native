@@ -17,13 +17,7 @@ end
 target 'KickFlip' do
   config = use_native_modules!
 
-  # LinkTrailSDK is a CocoaPods-trunk dependency of linktrail-react-native, so it
-  # resolves automatically — no explicit pod line needed.
-  # LINKTRAIL_SDK_LOCAL=1 → use the sibling 0.0.10 checkout (verification only;
-  # the trunk hasn't propagated 0.0.10 to this machine's CDN cache yet).
-  if ENV['LINKTRAIL_SDK_LOCAL']
-    pod 'LinkTrailSDK', :path => '../../../ios-sdk-public'
-  end
+  # The native LinkTrailSDK ships inside linktrail-react-native, so no pod line is needed.
 
   use_react_native!(
     :path => config[:reactNativePath],

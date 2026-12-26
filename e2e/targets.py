@@ -5,6 +5,7 @@ Reads e2e/e2e-env.json (hosts, slugs, backend URLs per environment) and e2e/e2e-
 table), with the run's choices from the environment:
 
   LINKTRAIL_ENV    prod (default) | dev (test = dev)
+  E2E_HOST_VARIANT legacy (default) | lktr: serve the subdomain links on lktr.cc (prod only)
   E2E_LINK_TYPES   link-type rows: all (default), none, or a comma list (general,partner)
 
   resolve [--format shell|env]   the environment's values (KEY='value' lines for `eval`)
@@ -157,6 +158,19 @@ def resolve_environment(cfg: dict, requested: str) -> str:
     return name
 
 
+def apply_host_variant(cfg: dict, env_name: str, environ) -> str:
+    """Switches this run's subdomain host (cfg is freshly loaded, so nothing else sees it)."""
+    variant = (environ.get("E2E_HOST_VARIANT") or "").strip() or "legacy"
+    if variant not in ("legacy", "lktr"):
+        raise TargetError("E2E_HOST_VARIANT must be legacy or lktr")
+    if variant == "lktr":
+        env = cfg["environments"][env_name]
+        if not env.get("lktr_subdomain_host"):
+            raise TargetError(f"E2E_HOST_VARIANT=lktr: '{env_name}' has no lktr_subdomain_host (use prod)")
+        env["subdomain_host"] = env["lktr_subdomain_host"]
+    return variant
+
+
 def url_of(cfg: dict, env_name: str, link: dict) -> str:
     return f"https://{cfg['environments'][env_name][link['host']].lower()}/{link['slug']}"
 
@@ -180,6 +194,7 @@ def resolve(environ=None, config=CONFIG) -> dict:
     environ = os.environ if environ is None else environ
     cfg = load_config(config)
     name = resolve_environment(cfg, environ.get("LINKTRAIL_ENV", ""))
+    apply_host_variant(cfg, name, environ)
     env = cfg["environments"][name]
     types = selected_link_types(cfg, environ.get("E2E_LINK_TYPES", ""))
     run = [t for t in types if name in cfg["link_types"][t]]
@@ -221,6 +236,7 @@ def jobs(platform: str, only=(), environ=None, config=CONFIG, flows=FLOWS) -> li
     cfg = load_config(config)
     table = load_flows(flows)
     name = resolve_environment(cfg, environ.get("LINKTRAIL_ENV", ""))
+    apply_host_variant(cfg, name, environ)
     types = selected_link_types(cfg, environ.get("E2E_LINK_TYPES", ""))
     ex, lte = cfg["expect"], cfg["link_type_expect"]
     by_name = {r["flow"]: r for r in table}

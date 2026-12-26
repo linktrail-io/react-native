@@ -8,7 +8,7 @@ import LinkTrailSDK
 public final class LinkTrailModuleImpl: NSObject {
 
   /// This package's version, sent in the `X-LinkTrail-SDK` header. Kept equal to package.json by a test.
-  static let wrapperVersion = "0.2.0"
+  static let wrapperVersion = "0.3.0"
 
   public typealias Resolve = (Any?) -> Void
   /// `(code, message, userInfo)`; `userInfo` carries `statusCode`/`body` for `server` errors and
@@ -58,7 +58,7 @@ public final class LinkTrailModuleImpl: NSObject {
     if let sdk { registerOnLink(sdk) }
   }
 
-  /// The embedded native LinkTrail iOS SDK version, e.g. `"0.2.0"`.
+  /// The embedded native LinkTrail iOS SDK version, e.g. `"0.3.0"`.
   @objc public func nativeSdkVersion() -> String {
     LinkTrailSDK.LinkTrail.version
   }
@@ -223,7 +223,8 @@ public final class LinkTrailModuleImpl: NSObject {
       linkDomains: (dict["linkDomains"] as? [Any])?.compactMap { $0 as? String } ?? defaults.linkDomains,
       autoTrackInstall: (dict["autoTrackInstall"] as? NSNumber)?.boolValue ?? defaults.autoTrackInstall,
       clickTokenSource: clickTokenSource(dict["clickTokenSource"] as? String) ?? defaults.clickTokenSource,
-      requireConsent: (dict["requireConsent"] as? NSNumber)?.boolValue ?? defaults.requireConsent
+      requireConsent: (dict["requireConsent"] as? NSNumber)?.boolValue ?? defaults.requireConsent,
+      autoTrackAppOpen: (dict["autoTrackAppOpen"] as? NSNumber)?.boolValue ?? defaults.autoTrackAppOpen
     )
   }
 

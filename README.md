@@ -12,8 +12,9 @@ Mobile **attribution** and **deferred deep linking** for React Native. A New Arc
 npm install linktrail-react-native
 ```
 
-The native SDKs resolve automatically — `LinkTrailSDK` from the CocoaPods trunk, `io.linktrail:sdk`
-from Maven Central — so there's nothing else to add.
+There's nothing else to add: the iOS SDK (`LinkTrailSDK`) ships inside this package, and the Android SDK
+(`io.linktrail:sdk`) comes from Maven Central. If your `Podfile` has its own `pod 'LinkTrailSDK'` line,
+remove it.
 
 - **iOS** — `cd ios && pod install`.
 - **Android** — nothing extra; just make sure your app's `minSdkVersion` is **26** or higher.
@@ -99,16 +100,16 @@ try {
 ## More
 
 ```ts
-// Custom post-install events:
-await LinkTrail.trackEvent('purchase', { value: 59.99, currency: 'USD' });
+// Custom post-install events. LinkTrailEvents has the recommended names; any other name works too:
+await LinkTrail.trackEvent(LinkTrailEvents.purchase, { value: 59.99, currency: 'USD' });
 
 // Cached results:
 const attribution = await LinkTrail.getLastAttribution();
 const lastLink = await LinkTrail.getLastDeepLink();
 
 // Versions: this package, and the embedded native SDK.
-LinkTrail.version; // "0.2.0"
-LinkTrail.nativeSdkVersion; // e.g. "0.2.0"
+LinkTrail.version; // "0.3.0"
+LinkTrail.nativeSdkVersion; // e.g. "0.3.0"
  
 // iOS ATT / SKAdNetwork. On Android there is no ATT: requestTrackingAuthorization()
 // is not applicable and resolves `true` (the OS does not restrict tracking); the
@@ -119,7 +120,8 @@ LinkTrail.updateConversionValue(42, 'medium');
 ```
 
 `configure` also takes `{ logEnabled, logLevel, requestTimeoutMillis, retryPolicy, linkDomains,
-autoTrackInstall, requireConsent, clickTokenSource, autoHandleLinks }`. Set `autoHandleLinks: false`
+autoTrackInstall, requireConsent, clickTokenSource, autoHandleLinks, autoTrackAppOpen }`. Set `autoTrackAppOpen:
+true` to report app opens for retention (default `false`; at most one per 15 minutes, only with consent). Set `autoHandleLinks: false`
 to forward URLs yourself via `LinkTrail.handleDeepLink(url)`.
 
 For tests and QA builds, `LinkTrail.resetForTesting()` clears the native SDK state (install flag,
@@ -305,7 +307,7 @@ to `RCTLinkingManager`.
 ### `linkDomains` (required for custom domains from 0.1.0)
 
 **Custom link domains must be listed in `linkDomains`.** The SDK claims only `https` links on
-`linktrail.io` (or a subdomain) or on a `linkDomains` entry (or a subdomain):
+`linktrail.io`, `lktr.cc` or a `linkDomains` entry (or a subdomain of any):
 
 ```ts
 await LinkTrail.configure('lt_live_…', { linkDomains: ['go.acme.com'] });
@@ -315,6 +317,10 @@ await LinkTrail.configure('lt_live_…', { linkDomains: ['go.acme.com'] });
 `myapp://settings`, a link on an unlisted host) resolves `null`, makes no network call and doesn't
 fire `onError`, so route those yourself. Custom-scheme LinkTrail links (`myapp://slug`) are no
 longer handled; use the `https` link. Links on `*.linktrail.io` need no `linkDomains` entry.
+
+**Links on `lktr.cc`** (`<label>.lktr.cc`, used by new workspaces) are built in from 0.3.0: no `linkDomains`
+entry is needed. On 0.1.x and 0.2.0, add `lktr.cc` to `linkDomains`, or upgrade. Declare the host in your
+app as in [Deep-link setup](#deep-link-setup).
 
 **Upgrading from 0.0.x:** an empty `linkDomains` no longer means "handle every link". If you relied
 on that with your own domain, list it:

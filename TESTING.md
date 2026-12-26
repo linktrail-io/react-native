@@ -130,6 +130,7 @@ On a Mac shared with other simulator jobs, take the lock first:
 ### Native SDK versions
 
 `e2e/check-native-versions.sh` compares the versions the wrapper pins
-(`LinktrailReactNative.podspec`, `android/build.gradle`) with the latest on CocoaPods trunk and
-Maven Central. Locally it only warns unless `STRICT=1`; in CI it fails on drift (set the
+(`ios/Frameworks/LinkTrailSDK.version`, `android/build.gradle`) with the latest `ios-sdk` release tag
+and Maven Central. The iOS SDK is bundled: `bash scripts/update-ios-sdk.sh X.Y.Z` replaces it, and
+`--check` (also run in CI) proves it is identical to that release. Locally it only warns unless `STRICT=1`; in CI it fails on drift (set the
 `NATIVE_VERSION_STRICT` variable to `false` to only warn).

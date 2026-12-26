@@ -26,6 +26,11 @@ on:
         type: choice
         options: [prod, dev]
         default: prod
+      host_variant:
+        description: 'Subdomain host (lktr is prod only)'
+        type: choice
+        options: [legacy, lktr]
+        default: legacy
       link_types:
         description: 'Link-type rows: all, none, or a comma list (general,partner)'
         type: string
@@ -39,6 +44,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
+  E2E_HOST_VARIANT: ${{ inputs.host_variant || 'legacy' }}
   LINKTRAIL_ENV: ${{ inputs.environment || vars.E2E_ENV || 'prod' }}
   E2E_LINK_TYPES: ${{ inputs.link_types || 'all' }}
 
@@ -69,6 +75,8 @@ jobs:
         env:
           STRICT: ${{ vars.NATIVE_VERSION_STRICT == 'false' && '0' || '1' }}
         run: bash e2e/check-native-versions.sh
+      - name: The bundled iOS SDK is the published one
+        run: bash scripts/update-ios-sdk.sh --check
 
   android:
     name: Android e2e (Maestro)

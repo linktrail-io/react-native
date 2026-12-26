@@ -71,7 +71,7 @@ class LinkTrailModule(reactContext: ReactApplicationContext) :
     LinkTrail.shared?.let(::registerOnLink)
   }
 
-  /** The embedded native LinkTrail Android SDK version, e.g. `"0.2.0"`. */
+  /** The embedded native LinkTrail Android SDK version, e.g. `"0.3.0"`. */
   override fun nativeSdkVersion(): String = LinkTrail.VERSION
 
   private fun registerOnLink(sdk: LinkTrail) {
@@ -216,6 +216,7 @@ class LinkTrailModule(reactContext: ReactApplicationContext) :
       linkDomains = linkDomains,
       autoTrackInstall = map.booleanOrDefault("autoTrackInstall", defaults.autoTrackInstall),
       requireConsent = map.booleanOrDefault("requireConsent", defaults.requireConsent),
+      autoTrackAppOpen = map.booleanOrDefault("autoTrackAppOpen", defaults.autoTrackAppOpen),
       // clickTokenSource is iOS-only (Android uses the Play Install Referrer) — ignored here.
     )
   }
