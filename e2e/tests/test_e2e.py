@@ -38,6 +38,18 @@ class TargetsTest(unittest.TestCase):
         self.assertEqual((dev["LINKTRAIL_ENV"], dev["KEY_SECRET"]), ("dev", "LINKTRAIL_TEST_KEY"))
         self.assertTrue(dev["BASE_OVERRIDE"].startswith("https://"))
 
+    def test_lktr_variant_moves_only_the_subdomain_links(self):
+        legacy, short = by_row(), by_row(E2E_HOST_VARIANT="lktr")
+        self.assertEqual(legacy, by_row(E2E_HOST_VARIANT="legacy"))
+        self.assertEqual(short["deferred_subdomain_deny"]["url"], "https://kick.lktr.cc/discounted-product")
+        self.assertEqual(targets.resolve({"E2E_HOST_VARIANT": "lktr"})["SUBDOMAIN_HOST"], "kick.lktr.cc")
+        self.assertEqual({k: dict(v, url=v["url"].replace("kick.lktr.cc", "kick.linktrail.io")) for k, v in short.items()}, legacy)
+
+    def test_lktr_variant_is_prod_only(self):
+        for env in ({"LINKTRAIL_ENV": "dev", "E2E_HOST_VARIANT": "lktr"}, {"E2E_HOST_VARIANT": "short"}):
+            with self.assertRaisesRegex(targets.TargetError, "E2E_HOST_VARIANT"):
+                targets.resolve(env)
+
     def test_unknown_environment_or_link_type_fails(self):
         with self.assertRaises(targets.TargetError):
             targets.resolve({"LINKTRAIL_ENV": "staging"})

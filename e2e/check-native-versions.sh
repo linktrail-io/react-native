@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Compares the native SDK versions this wrapper pins with the latest published ones:
-#   iOS      LinktrailReactNative.podspec  s.dependency "LinkTrailSDK", "~> X"  vs CocoaPods trunk
+#   iOS      ios/Frameworks/LinkTrailSDK.version  (the bundled framework)     vs the ios-sdk release tags
 #   Android  android/build.gradle          io.linktrail:sdk:X                    vs Maven Central
 #
 # Report-only by default: a drift prints a warning (a GitHub annotation in CI) and exits 0.
@@ -15,11 +15,10 @@ warn() {
   if [ "${GITHUB_ACTIONS:-}" = true ]; then echo "::warning title=native SDK version::$*"; else echo "WARN: $*"; fi
 }
 
-ios_pin="$(sed -nE 's/.*s\.dependency[[:space:]]+"LinkTrailSDK",[[:space:]]*"[~>=[:space:]]*([0-9][0-9.]*)".*/\1/p' "$ROOT/LinktrailReactNative.podspec" | head -1)"
+ios_pin="$(tr -d '[:space:]' < "$ROOT/ios/Frameworks/LinkTrailSDK.version" || true)"
 android_pin="$(sed -nE 's/.*"io\.linktrail:sdk:([0-9][0-9.]*)".*/\1/p' "$ROOT/android/build.gradle" | head -1)"
 
-ios_latest="$(curl -fsS --max-time 20 https://trunk.cocoapods.org/api/v1/pods/LinkTrailSDK \
-  | python3 -I -c 'import json, sys; print("\n".join(v["name"] for v in json.load(sys.stdin)["versions"]))' \
+ios_latest="$(git ls-remote --tags --refs https://github.com/linktrail-io/ios-sdk.git | sed 's#.*refs/tags/##' \
   | grep -E '^[0-9]+(\.[0-9]+)*$' | sort -V | tail -1 || true)"
 android_latest="$(curl -fsS --max-time 20 https://repo1.maven.org/maven2/io/linktrail/sdk/maven-metadata.xml \
   | sed -nE 's#.*<release>([^<]+)</release>.*#\1#p' | head -1 || true)"
@@ -36,7 +35,7 @@ check() {
     drift=1
   fi
 }
-check "iOS LinkTrailSDK" "$ios_pin" "$ios_latest" "CocoaPods trunk"
+check "iOS LinkTrailSDK" "$ios_pin" "$ios_latest" "linktrail-io/ios-sdk"
 check "Android io.linktrail:sdk" "$android_pin" "$android_latest" "Maven Central"
 
 if [ "$drift" = 1 ] && [ "$STRICT" = 1 ]; then

@@ -53,9 +53,9 @@ describe('Android bridge', () => {
     expect(header).toBeLessThan(configure.indexOf('LinkTrail.configure('));
   });
 
-  it('pins io.linktrail:sdk:0.2.0 exactly', () => {
+  it('pins io.linktrail:sdk:0.3.0 exactly', () => {
     expect(read('android/build.gradle')).toMatch(
-      /implementation "io\.linktrail:sdk:0\.2\.0"/,
+      /implementation "io\.linktrail:sdk:0\.3\.0"/,
     );
   });
 });
@@ -89,9 +89,26 @@ describe('iOS bridge', () => {
     expect(swift).toContain(`static let wrapperVersion = "${pkg.version}"`);
   });
 
-  it('pins LinkTrailSDK ~> 0.2.0', () => {
-    expect(read('LinktrailReactNative.podspec')).toMatch(
-      /s\.dependency "LinkTrailSDK", "~> 0\.2\.0"/,
+  it('bundles LinkTrailSDK 0.3.0 instead of depending on the pod', () => {
+    const podspec = read('LinktrailReactNative.podspec');
+    expect(podspec).toContain(
+      's.vendored_frameworks = "ios/Frameworks/LinkTrailSDK.xcframework"',
+    );
+    expect(podspec).not.toMatch(/s\.dependency "LinkTrailSDK"/);
+    expect(read('ios/Frameworks/LinkTrailSDK.version').trim()).toBe('0.3.0');
+    expect(read('ios/Frameworks/LinkTrailSDK.xcframework/Info.plist')).toContain(
+      'LinkTrailSDK.framework',
+    );
+  });
+});
+
+describe('autoTrackAppOpen', () => {
+  it('is read by both bridges and falls back to the native default', () => {
+    expect(body(kotlin, 'parseOptions')).toContain(
+      'autoTrackAppOpen = map.booleanOrDefault("autoTrackAppOpen", defaults.autoTrackAppOpen)',
+    );
+    expect(body(swift, 'parseOptions')).toContain(
+      'autoTrackAppOpen: (dict["autoTrackAppOpen"] as? NSNumber)?.boolValue ?? defaults.autoTrackAppOpen',
     );
   });
 });

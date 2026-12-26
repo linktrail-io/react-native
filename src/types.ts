@@ -82,8 +82,8 @@ export interface LinkTrailOptions {
   retryPolicy?: LinkTrailRetryPolicy;
   /**
    * Your custom link domains (e.g. `['go.acme.com']`). The SDK claims only
-   * `https` links on `linktrail.io` (or a subdomain) or on one of these hosts
-   * (or a subdomain). Any other URL (`mailto:`, OAuth callbacks,
+   * `https` links on `linktrail.io`, `lktr.cc` or one of these hosts (or a
+   * subdomain of any). Any other URL (`mailto:`, OAuth callbacks,
    * `myapp://settings`) is ignored: `handleDeepLink` resolves `null`, with no
    * network call and no `onError`. **Custom link domains must be listed here.**
    * Custom-scheme LinkTrail links (`myapp://slug`) are no longer handled.
@@ -102,6 +102,12 @@ export interface LinkTrailOptions {
    * release tracking. Set `false` to attribute at init without a consent step.
    */
   requireConsent?: boolean;
+  /**
+   * Reports each app open (the cold start and every return to the foreground) so
+   * retention counts users who come back without a link. At most one request
+   * per 15 minutes, only with tracking consent. Default `false`: nothing is sent.
+   */
+  autoTrackAppOpen?: boolean;
   /**
    * iOS only. How the SDK obtains the deferred-attribution click token from the
    * clipboard. `'pasteButton'` (default) reads it only when the user taps an

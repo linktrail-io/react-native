@@ -13,12 +13,12 @@ Pod::Spec.new do |s|
   s.platforms    = { :ios => "15.1" }
   s.source       = { :git => "https://github.com/linktrail-io/react-native.git", :tag => "#{s.version}" }
 
-  s.source_files = "ios/**/*.{h,m,mm,swift}"
+  s.source_files = "ios/*.{h,m,mm,swift}"
   s.swift_version = "5.9"
 
-  # The binary LinkTrail iOS SDK, published to the CocoaPods trunk — CocoaPods
-  # resolves it automatically, so the consuming app needs no extra Podfile line.
-  s.dependency "LinkTrailSDK", "~> 0.2.0"
+  # The binary LinkTrail iOS SDK, bundled in this package: CocoaPods trunk accepts no new versions,
+  # so it can't be a pod dependency. Update it with scripts/update-ios-sdk.sh.
+  s.vendored_frameworks = "ios/Frameworks/LinkTrailSDK.xcframework"
 
   s.pod_target_xcconfig = {
     "DEFINES_MODULE" => "YES",

@@ -15,6 +15,7 @@ import { toErrorInfo, toLinkTrailError } from './errors';
 import { LINKTRAIL_RN_VERSION } from './version';
 
 export * from './types';
+export { LinkTrailEvents } from './events';
 export {
   LinkTrailError,
   type LinkTrailErrorCode,
@@ -113,12 +114,12 @@ function stopLinkForwarding(): void {
 }
 
 export const LinkTrail = {
-  /** This package's version (`linktrail-react-native`), e.g. `"0.2.0"`. */
+  /** This package's version (`linktrail-react-native`), e.g. `"0.3.0"`. */
   version: LINKTRAIL_RN_VERSION,
 
   /**
    * The embedded native LinkTrail SDK version (iOS `LinkTrailSDK` or Android
-   * `io.linktrail:sdk`), e.g. `"0.2.0"`.
+   * `io.linktrail:sdk`), e.g. `"0.3.0"`.
    */
   get nativeSdkVersion(): string {
     return NativeLinkTrail.nativeSdkVersion();
@@ -239,7 +240,7 @@ export const LinkTrail = {
 
   /**
    * Forwards an incoming URL to the SDK. Resolves with the resolved deep link,
-   * or `null` when the URL is not a LinkTrail link (not `https` on `linktrail.io`
+   * or `null` when the URL is not a LinkTrail link (not `https` on `linktrail.io`, `lktr.cc`
    * or a `linkDomains` host): those make no network call and fire no `onError`.
    * You only need this when
    * `autoHandleLinks` is `false`; routing normally happens via `onLink`.
